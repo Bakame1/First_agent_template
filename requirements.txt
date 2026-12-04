@@ -1,5 +1,9 @@
 markdownify
-smolagents==1.13.0
+python-dotenv
+smolagents[gradio,openai]==1.26.0
+gradio>=6,<7
+fastapi==0.115.12
 requests
 duckduckgo_search
 pandas
+pillow>=12.3.0

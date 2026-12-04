@@ -319,3 +319,9 @@
   "report": |-
     Here is the final answer from your managed agent '{{name}}':
     {{final_answer}}
+"final_answer":
+  "pre_messages": |-
+    You are an expert assistant. Write a clear and accurate final answer based on the task and the work completed. Do not invent facts.
+  "post_messages": |-
+    Provide your final answer to this task:
+    {{task}}

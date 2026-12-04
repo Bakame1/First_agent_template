@@ -1,0 +1,18 @@
+[project]
+name = "first-agent-template"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "markdownify",
+    "python-dotenv",
+    "smolagents[gradio,openai]==1.26.0",
+    "gradio>=6,<7",
+    "fastapi==0.115.12",
+    "requests",
+    "duckduckgo-search",
+    "pandas",
+    "pillow>=12.3.0",
+    "pytz>=2026.6",
+]
