@@ -1,17 +1,52 @@
 import datetime
+import logging
 import os
 from pathlib import Path
+from typing import Any
 
 import pytz
-import requests
 import yaml
 from dotenv import load_dotenv
 from smolagents import CodeAgent, OpenAIModel, tool
+from smolagents.models import ChatMessage
+from smolagents.tools import Tool
 from tools.final_answer import FinalAnswerTool
+from tools.hf_model_tools import (
+    estimate_gpu_memory,
+    get_huggingface_model_details,
+    search_huggingface_models,
+)
+from tools.weather import get_current_weather
 
 from Gradio_UI import GradioUI
 
 load_dotenv(Path(__file__).resolve().with_name(".env"))
+logger = logging.getLogger(__name__)
+
+
+class RetryingGeminiModel(OpenAIModel):
+    def generate(
+        self,
+        messages: list[ChatMessage | dict],
+        stop_sequences: list[str] | None = None,
+        response_format: dict[str, str] | None = None,
+        tools_to_call_from: list[Tool] | None = None,
+        **kwargs: Any,
+    ) -> ChatMessage:
+        for attempt in range(2):
+            response = super().generate(
+                messages=messages,
+                stop_sequences=stop_sequences,
+                response_format=response_format,
+                tools_to_call_from=tools_to_call_from,
+                **kwargs,
+            )
+            if isinstance(response.content, str) and response.content.strip():
+                return response
+            if attempt == 0:
+                logger.warning("Gemini returned an empty/non-text response; retrying once.")
+
+        raise RuntimeError("Gemini returned an empty/non-text response twice; retry the request.")
 
 # Below is an example of a tool that does nothing. Amaze us with your creativity !
 @tool
@@ -46,7 +81,7 @@ gemini_api_key = os.getenv("GEMINI_API_KEY")
 if not gemini_api_key:
     raise RuntimeError("GEMINI_API_KEY is missing. Add it to the project's .env file.")
 
-model = OpenAIModel(
+model = RetryingGeminiModel(
     model_id="gemini-3.1-flash-lite",
     api_base="https://generativelanguage.googleapis.com/v1beta/openai/",
     api_key=gemini_api_key,
@@ -59,9 +94,21 @@ with open("prompts.yaml", 'r') as stream:
     
 agent = CodeAgent(
     model=model,
-    tools=[final_answer], ## add your tools here (don't remove final answer)
+    tools=[
+        final_answer,
+        search_huggingface_models,
+        get_huggingface_model_details,
+        estimate_gpu_memory,
+        get_current_weather,
+    ],
     max_steps=6,
     planning_interval=None,
+    code_block_tags="markdown",
+    name="hugging_face_model_advisor",
+    description=(
+        "Finds public Hugging Face models, checks their metadata and estimates "
+        "whether their weights fit a requested GPU memory budget."
+    ),
     prompt_templates=prompt_templates
 )
 

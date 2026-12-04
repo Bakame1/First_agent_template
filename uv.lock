@@ -386,6 +386,7 @@ dependencies = [
     { name = "pillow" },
     { name = "python-dotenv" },
     { name = "pytz" },
+    { name = "pyyaml" },
     { name = "requests" },
     { name = "smolagents", extra = ["gradio", "openai"] },
 ]
@@ -400,6 +401,7 @@ requires-dist = [
     { name = "pillow", specifier = ">=12.3.0" },
     { name = "python-dotenv" },
     { name = "pytz", specifier = ">=2026.6" },
+    { name = "pyyaml" },
     { name = "requests" },
     { name = "smolagents", extras = ["gradio", "openai"], specifier = "==1.26.0" },
 ]

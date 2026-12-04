@@ -11,6 +11,7 @@ dependencies = [
     "gradio>=6,<7",
     "fastapi==0.115.12",
     "requests",
+    "pyyaml",
     "duckduckgo-search",
     "pandas",
     "pillow>=12.3.0",
